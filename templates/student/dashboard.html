@@ -1,0 +1,246 @@
+{% include 'student/navbar.html' %}
+
+
+
+
+<!-- Dashboard Content Area  -->
+<div class="dashboard-content p-4">
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <!-- Quick buttons and search bar -->
+    <div class="d-flex justify-content-between align-items-center align-items-md-start">
+        <div class="d-inline-flex shadow-lg rounded-4 p-3" style="background-color: #0B1F3B;">
+            <a href="/student/job_applications" class="btn btn-outline-info me-2">History</a>
+            <a href="/student/track/status" class="btn btn-outline-info me-2">Track Status</a>
+            <a href="/student/profile" class="btn btn-outline-info">View Profile</a>
+        </div>
+
+        <div class="d-flex flex-column align-items-end">
+            <div class="d-inline-flex shadow-lg rounded-4 p-3" style="background-color: #0B1F3B;">
+                <a href="" type="button" class="btn btn-outline-warning me-2" data-bs-toggle="modal"
+                    data-bs-target="#notificationModal">🔔 <b>{{ applied_drives|length }}</b></a>
+                <form class="d-flex align-items-center" action="/student/dashboard#SearchedDrives" method="get">
+                    <input class="form-control me-2" style="width: 220px;" type="search" name="search"
+                        placeholder="Search Placement Drives" required>
+                    <button class="btn btn-outline-info" type="submit">Search</button>
+                </form>
+            </div>
+            <!-- This now sits below the search box -->
+            <small class="text-white mt-1 me-2">Search drives by company name, position or skills</small>
+        </div>
+
+    </div>
+
+
+
+    <br>
+    <h2>Welcome to your Dashboard, <br></h2>
+    <h2 class="text-info mb-4">{{ student.user.fullname }}!</h2>
+
+
+    <br>
+
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+
+        <div class="col">
+            <a href="/student/dashboard#ApprovedDrives" class="text-decoration-none">
+                <div class="card text-bg-success text-center h-100 shadow-lg rounded-4">
+                    <div class="card-header fw-semibold">Active Drives</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ count_a_drives }}</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col">
+            <a href="/student/job_applications" class="text-decoration-none">
+                <div class="card text-bg-info text-white text-center h-100 shadow-lg rounded-4">
+                    <div class="card-header fw-semibold">Applied Drives</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ count_applied_drives }}</h1>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+
+    </div>
+
+    {% if searched_drives %}
+    <section id="SearchedDrives">
+        <div class="mt-3">
+            <a href="/student/dashboard" class="btn btn-outline-secondary">Back to dashboard</a>
+
+            <h5 class="text-white ms-2 mt-3 mb-3">Showing Active Drives for "<b class="text-info">{{ search }}</b>"</h5>
+            <div class="table-responsive shadow-lg rounded-4">
+                <table class="table table-striped table-borderless table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="bg-secondary text-white" scope="col">Drive Title</th>
+                            <th class="bg-secondary text-white" scope="col">Required Skills</th>
+                            <th class="bg-secondary text-white" scope="col">Company</th>
+                            <th class="bg-secondary text-white" scope="col">Status</th>
+                            <th scope="col" style="text-align: center; background-color: aqua;">Action</th>
+                        </tr>
+                    <tbody>
+                        {% for drive in searched_drives %}
+                        <tr>
+                            <td>
+                                <b>{{ drive.title }} <small class="text-muted"><span
+                                            style="color: red; font-size: 0.6rem;">{{ drive.application_deadline
+                                            }}</span></small></b>
+                            </td>
+                            <td>
+                                <b>{{ drive.skills }}</b>
+                            </td>
+                            <td>
+                                <b>{{ drive.company.user.fullname }}</b>
+                            </td>
+                            <td>
+                                <span class="badge bg-success">{{ drive.status }}</span>
+                            </td>
+                            <td style="background-color: #198754;  text-align: center; padding: 0;">
+                                <a href="/student/drive/{{ drive.jobid }}"
+                                    style="display: block; width: 100%; height: 100%; padding: 12px 0; text-decoration: none; color: white; font-weight: bold;">
+                                    View Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+
+    <!-- ongoing drives display -->
+
+    {% if not search %}
+    <section id="ApprovedDrives">
+
+        <h3 class="mt-4">Ongoing Drives</h3>
+        <p class="ms-1 text-secondary">Here are the active running drives which are approved by institute.</p>
+        <br>
+        <div class="table-responsive shadow-lg rounded-4">
+            <table class="table table-striped table-borderless table-hover mb-0">
+                <tbody>
+                    {% for drive in ongoing_drives %}
+                    <tr>
+                        <td>
+                            <b>{{ drive.title }} <small class="text-muted"><span
+                                        style="color: red; font-size: 0.6rem;">{{ drive.application_deadline
+                                        }}</span></small></b>
+                        </td>
+                        <td>
+                            <b>{{ drive.company.user.fullname }}</b>
+                        </td>
+                        <td>
+                            <span class="badge bg-success">{{ drive.status }}</span>
+
+                        </td>
+                        <td style="background-color: #198754;  text-align: center; padding: 0;">
+                            <a href="/student/drive/{{ drive.jobid }}"
+                                style="display: block; width: 100%; height: 100%; padding: 12px 0; text-decoration: none; color: white; font-weight: bold;">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td>No ongoing drives right now.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+
+    </section>
+    {% endif %}
+
+
+
+
+</div>
+
+
+<!-- end -->
+
+
+<div class="modal fade" id="notificationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content dashboard-content">
+
+            <div class="modal-header" style="background-color: #0B1F3B;">
+                <h5 class="modal-title text-info"> 🔔 Notifications</h5>
+                <button type="button" class="btn btn-info" data-bs-dismiss="modal">
+                    X
+                </button>
+            </div>
+
+
+            <div class="modal-body bg-dark">
+                {% if applied_drives %}
+                {% for drive in applied_drives|reverse %}
+                {% if drive.application_status == 'applied' %}
+
+                <p>You have applied for the <a href="/student/drive/{{ drive.jobid }}"
+                        class="text-decoration-none"><b>{{ drive.hiring_drive.title }}</b></a> at <b>{{
+                        drive.hiring_drive.company.user.fullname }}</b> current status is <span
+                        class="badge bg-primary">applied</span>.</p>
+                {% elif drive.application_status == 'shortlisted' %}
+                <p>Your status for <a href="/student/drive/{{ drive.jobid }}" class="text-decoration-none"><b>{{
+                            drive.hiring_drive.title }}</a></b> @ <b>{{ drive.hiring_drive.company.user.fullname }}</b>
+                    has been updated to <span class="badge bg-warning text-dark">shortlisted</span>. </p>
+                {% elif drive.application_status == 'selected' %}
+                <p>Your status for <a href="/student/drive/{{ drive.jobid }}" class="text-decoration-none"><b>{{
+                            drive.hiring_drive.title }}</a></b> @ <b>{{ drive.hiring_drive.company.user.fullname }}</b>
+                    has been updated to <span class="badge bg-success">selected</span>.</p>
+                {% elif drive.application_status == 'rejected' %}
+                <p>Your status for <a href="/student/drive/{{ drive.jobid }}" class="text-decoration-none"><b>{{
+                            drive.hiring_drive.title }}</a></b> @ <b>{{ drive.hiring_drive.company.user.fullname }}</b>
+                    has been updated to <span class="badge bg-danger">rejected</span>.</p>
+
+                {% endif %}
+                {% endfor %}
+                {% endif %}
+
+                {% if not applied_drives %}
+                You did not apply to any drive yet!
+                {% endif %}
+
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

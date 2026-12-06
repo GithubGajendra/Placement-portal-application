@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+</head>
+<style>
+    body,
+    html {
+        background-color: #EEF4D4;
+    }
+</style>
+
+<body>
+
+    <!-- Navbar -->
+
+
+    <div class="d-flex">
+
+    </div>
+
+    <!-- Dashboard Content Area  -->
+
+    <div class="dashboard-content p-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="alert alert-danger mb-0">
+                No changes needed? Simply submit the form without editing any fields.
+            </div>
+
+            {% if session.get('role') == "admin" %}
+            <a class="btn btn-danger ms-3" href="/admin/dashboard/students">
+                ← Back to Dashboard
+            </a>
+            {% endif %}
+
+            {% if session.get('role') == "company" %}
+            <a class="btn btn-danger ms-3" href="/student/dashboard">
+                ← Back to Dashboard
+            </a>
+            {% endif %}
+        </div>
+
+        <br>
+        <div class="alert alert-info">
+            You have selected <b>{{ student.user.fullname }}'s</b> profile to edit.
+            Proceed below to update the company details.
+
+
+        </div>
+        <br>
+
+        <div class="container my-5">
+            <div class="row justify-content-center">
+                <div class="col-md-12 col-lg-10">
+                    <div class="card shadow-lg border-0 rounded-4">
+                        <div class="card-body p-4">
+                            <h3 class="fw-bold text-center mb-3">Edit Student Profile</h3>
+                            <p class="text-muted text-center mb-4">Edit details of Student</p>
+
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                            {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show"
+                                role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                            {% endwith %}
+
+                            <form action="/edit/student/{{ student.studentid }}" method="POST" enctype="multipart/form-data">
+
+                                <!-- Name -->
+                                <div class="mb-3">
+                                    <label class="form-label">Student Name</label>
+                                    <input type="text" class="form-control" name="fullname"
+                                        value="{{ student.user.fullname }}" required>
+                                </div>
+
+                                <!-- Email -->
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="email" class="form-control"
+                                        value="{{ student.user.email }}" required>
+                                </div>
+
+                                <!-- Password -->
+                                {% if session.get('role') == 'student' %}
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" name="password" class="form-control"
+                                        placeholder="Enter new Password" value="{{ student.user.password }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="resumefile" class="form-label">Upload your resume</label>
+                                    <input class="form-control" type="file" id="resumefile" name="resume"
+                                        value="{{ student.resume }}">
+                                </div>
+                                {% endif %}
+
+                                <!-- Education -->
+                                <div class="mb-3">
+                                    <label class="form-label">Education</label>
+                                    <input type="tel" name="education" class="form-control"
+                                        placeholder="Enter new education details" value="{{ student.education }}"
+                                        required>
+                                </div>
+
+                                <!-- Skills -->
+                                <div class="mb-3">
+                                    <label class="form-label">Skills</label>
+                                    <textarea name="skills" class="form-control"
+                                        placeholder="Enter new skills">{{ student.skills }}</textarea>
+                                </div>
+
+                                <!-- Projects -->
+                                <div class="mb-3">
+                                    <label class="form-label">Projects</label>
+                                    <textarea name="major_projects" class="form-control"
+                                        placeholder="Enter new projects">{{ student.majorprojects }}</textarea>
+                                </div>
+
+                                <!-- Experience -->
+                                <div class="mb-3">
+                                    <label class="form-label">Experience</label>
+                                    <textarea name="experience" class="form-control"
+                                        placeholder="Enter new experience details">{{ student.experience }}</textarea>
+                                </div>
+
+
+
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-success fw-semibold">Update Profile</button>
+                                </div>
+
+
+
+
+
+                            </form>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

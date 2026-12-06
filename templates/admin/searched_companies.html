@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+</head>
+<style>
+    body,
+    html {
+        background-color: #EEF4D4;
+    }
+
+    #sidebar {
+        position: fixed;
+        background-color: #b63531;
+        width: 220px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+
+    .dash_logout {
+        margin-top: auto;
+        padding-bottom: 20px;
+    }
+</style>
+
+<body>
+
+    <!-- Navbar -->
+
+
+    <div class="d-flex">
+        <div class="text-white p-3" style="height: 100vh;" id="sidebar">
+            <h4 class="mb-4">P Portal</h4>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link text-white active">Dashboard</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/companies" class="nav-link text-white">Companies</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/students" class="nav-link text-white">Students</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/jobapps" class="nav-link text-white">Job Applications</a>
+                </li>
+                <li><a href="/admin/dashboard/history" class="nav-link text-white">Historical Data</a></li>
+
+            </ul>
+            <div class="dash_logout">
+
+                <div class="dash_logout border-top pt-3">
+                    <a href="/logout" class="nav-link text-white">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Content Area  -->
+
+    <div class="dashboard-content p-4">
+
+
+
+        <br>
+        <h1>Searched Results in Companies,<br>for "<span style="color: blue;">{{ query }}</span>"</h1>
+        <br>
+        <div class="my-4">
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-danger text-center">
+                        <tr>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Contact</th>
+                            <th scope="col">Location</th>
+                            <th scope="col"> Industry </th>
+                            <th scope="col">Status</th>
+                            <th scope="col" style="width: 300px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies %}
+                        <tr>
+                            <td>{{ company.user.fullname }}</td>
+                            <td>{{ company.user.email }}</td>
+                            <td>{{ company.hr_contact }}</td>
+                            <td>{{ company.location }}</td>
+                            <td>{{ company.industry }}</td>
+                            <td>{{ company.approval_status }}</td>
+                            <td>
+                                <a href="/admin/blacklist/company/{{ company.companyid }}"
+                                    class="btn btn-sm btn-danger">Blacklist</a>
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#companyprofile{{ company.user.id }}"
+                                    class="btn btn-sm btn-primary">View Details</a><br>
+                                    <small class="text-center text-muted"> View Profile, Drives & Applications</small>
+
+
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not companies %}
+                <h5 class="text-center"> Oops!</h5>
+                <p class="text-center">There are no companies for your search query! Please search using name or
+                    industry.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+
+
+        <br>
+
+
+
+
+    </div>
+    </div>
+
+
+    </div>
+    <!-- bootstrap mdoel to view profile -->
+    {% for company in companies %}
+    <div class="modal fade" id="companyprofile{{ company.user.id }}" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{ company.user.fullname }}'s Profile
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="d-flex justify-content-end">
+                        <a href="/edit/company/{{ company.companyid }}" class="btn btn-warning">Edit Company</a>
+                    </div>
+                    <p><b>About:</b> {{ company.company_description}}</p>
+                    <p><b>Email:</b> {{ company.user.email }}</p>
+                    <p><b>Company ID:</b> {{ company.companyid }}</p>
+                    <p><b>Is_active:</b>{% if company.user.is_active %}
+                        Yes
+                        {% else %}
+                        No
+                        {% endif %}
+                    </p>
+                    <p><b>Contact:</b> {{ company.hr_contact }}</p>
+                    <p><b>Location:</b> {{ company.location }}</p>
+                    <p><b>Industry:</b> {{ company.industry }}</p>
+                    <p><b>Current Hiring Drives: </b></p>
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-danger text-center">
+                                <tr>
+                                    <th scope="col">Company Name</th>
+                                    <th scope="col">Job Title</th>
+                                    <th scope="col">Job description</th>
+                                    <th scope="col">Eligibility</th>
+                                    <th scope="col">Salary range </th>
+                                    <th scope="col">Application Deadline</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col" style="width: 200px;">Student Applications</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for drive in company.hiring_drives %}
+                                <tr>
+                                    <td>{{ drive.company.user.fullname }}</td>
+                                    <td>{{ drive.title }}</td>
+                                    <td>{{ drive.job_description }}</td>
+                                    <td>{{ drive.eligibility }}</td>
+                                    <td>{{ drive.salary_range}}</td>
+                                    <td>{{ drive.application_deadline }}</td>
+                                    <td>{{ drive.status }}</td>
+                                    <td>
+                                        <a href="#" data-bs-toggle="modal"
+                                            data-bs-target="#applicationsDrive{{ drive.jobid }}"
+                                            class="btn btn-sm btn-info">View Applications</a><br>
+                                            <small>Total applications: {{ drive.applications|length }}</small>
+                                    </td>
+
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% if not company.hiring_drives %}
+                        <h5 class="text-center"> You're all set!</h5>
+                        <p class="text-center">There are no active or pending hiring drives.</p>
+                        {% endif %}
+
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- model to display student application on specific hiring drive -->
+    {% for drive in company.hiring_drives %}
+    <div class="modal fade" id="applicationsDrive{{ drive.jobid }}" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Applications for {{ drive.title }} - {{ company.user.fullname }}
+                    </h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-danger text-center">
+                            <tr>
+                                <th>Sr. Number</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Student ID</th>
+                                <th>Application Date</th>
+                                <th>Status</th>
+                                <th>Skills</th>
+                                <th>Experience</th>
+                                <th>Projects</th>
+                                <th>Education</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in drive.applications %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ application.student.user.fullname }}</td>
+                                <td>{{ application.student.user.email }}</td>
+                                <td>{{ application.student.studentid }}</td>
+                                <td>{{ application.application_date }}</td>
+                                <td>{{ application.application_status }}</td>
+                                <td>{{ application.student.skills }}</td>
+                                <td>{{ application.student.experience }}</td>
+                                <td>{{ application.student.majorprojects }}</td>
+                                <td>{{ application.student.education }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <h5 class="mb-3 text-success">Selected Students for this drive</h5>
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-danger text-center">
+                            <tr>
+                                <th>Sr. Number</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Student ID</th>
+                                <th>Application Date</th>
+                                <th>Status</th>
+                                <th>Skills</th>
+                                <th>Experience</th>
+                                <th>Projects</th>
+                                <th>Education</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in drive.applications %}
+                            {% if application.application_status == 'selected' %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ application.student.user.fullname }}</td>
+                                <td>{{ application.student.user.email }}</td>
+                                <td>{{ application.student.studentid }}</td>
+                                <td>{{ application.application_date }}</td>
+                                <td><span class="badge bg-success">{{ application.application_status }}</span></td>
+                                <td>{{ application.student.skills }}</td>
+                                <td>{{ application.student.experience }}</td>
+                                <td>{{ application.student.majorprojects }}</td>
+                                <td>{{ application.student.education }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+
+                    
+                    <h5 class="mb-3 text-danger">Rejected Students for this drive</h5>
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-danger text-center">
+                            <tr>
+                                <th>Sr. Number</th>
+                                <th>Student Name</th>
+                                <th>Email</th>
+                                <th>Student ID</th>
+                                <th>Application Date</th>
+                                <th>Status</th>
+                                <th>Skills</th>
+                                <th>Experience</th>
+                                <th>Projects</th>
+                                <th>Education</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in drive.applications %}
+                            {% if application.application_status == 'rejected' %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ application.student.user.fullname }}</td>
+                                <td>{{ application.student.user.email }}</td>
+                                <td>{{ application.student.studentid }}</td>
+                                <td>{{ application.application_date }}</td>
+                                <td><span class="badge bg-danger">{{ application.application_status }}</span></td>
+                                <td>{{ application.student.skills }}</td>
+                                <td>{{ application.student.experience }}</td>
+                                <td>{{ application.student.majorprojects }}</td>
+                                <td>{{ application.student.education }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    {% if not drive.applications %}
+                    <p class="text-center text-muted">
+                        No students have applied for this drive yet.
+                    </p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

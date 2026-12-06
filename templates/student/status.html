@@ -1,0 +1,69 @@
+{% include 'student/navbar.html' %}
+
+<div class="dashboard-content p-4">
+
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+    </div>
+    <h2 class="mb-4 text-center text-info">Track Application Status</h2>
+    <p class="mb-4 text-center">Track your application status by entering the application ID below:</p>
+
+    <div class="d-flex justify-content-center">
+        <form class="d-flex align-items-center w-100" action="/student/track/status" method="get">
+
+            <input class="form-control me-2" style="width: 100%;" type="search" name="application_id"
+                placeholder="Enter Application ID" required>
+            <button class="btn btn-outline-info" type="submit">Track</button>
+        </form>
+    </div>
+    <p class="text-center mt-2" style="color: grey;">if you don't know your application ID, please click on <a
+            href="/student/job_applications">Applied Jobs</a> to see your application details.</p>
+
+    {% if application_id and not application %}
+    <div class="d-flex justify-content-center">
+        <div class="alert alert-danger mt-4">
+            <strong>Application with ID {{ application_id }} Not Found!</strong> Please check your
+            application ID and try again.
+        </div>
+    </div>
+    {% endif %}
+
+    {% if application %}
+
+    <div class="card mt-4 shadow-lg-info rounded-4 {% if application.application_status == 'selected' %}
+        bg-success
+    {% elif application.application_status == 'applied' %}
+        bg-warning text-dark
+    {% elif application.application_status == 'shortlisted' %}
+        bg-info
+    {% elif application.application_status == 'rejected' %}
+        bg-danger
+    {% else %}
+        bg-secondary
+    {% endif %} text-white">
+        <div class="card-header">
+            <h5 class="mb-0">Application Details</h5>
+        </div>
+        <div class="card-body">
+            <p><strong>Application ID:</strong> {{ application.applicationid }}</p>
+            <p><strong>Status:</strong> <span class="badge bg-primary">{{ application.application_status }}</span></p>
+            <p><strong>Applied On:</strong> {{ application.application_date }}</p>
+            <p><strong>View Application Details:</strong> <a href="/student/drive/{{ application.hiring_drive.jobid }}"
+                    class="btn btn-info">View Application</a></p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>

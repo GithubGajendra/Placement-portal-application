@@ -1,0 +1,316 @@
+{% include "company/navbar.html" %}
+
+<div class="dashboard-content p-4">
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+    </div>
+    <div class="d-flex justify-content-start">
+        <a href="#AllDrives" class="btn btn-sm" style="background-color: rgb(4, 0, 255); color: white;">All
+            Drives</a>
+        <a href="#ActiveDrives" class="btn btn-sm btn-success ms-2">Active Drives</a>
+        <a href="#PendingDrives" class="btn btn-sm btn-warning ms-2">Pending Drives</a>
+        <a href="#CompletedDrives" class="btn btn-sm btn-primary ms-2">Completed Drives</a>
+        <a href="#CancelledDrives" class="btn btn-sm btn-danger ms-2">Cancelled Drives</a>
+    </div>
+    <br>
+
+    <!-- all placement derives -->
+    <section id="AllDrives">
+        <div class="my-4">
+            <h3 class="text-primary">All Placement Drives</h3>
+            <p>All Placement drives created by you</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-primary text-center">
+                        <tr>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Skills</th>
+                            <th scope="col" class="text-center text-truncate">Experience</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in company.hiring_drives %}
+                        <tr>
+                            <td>{{ drive.jobid }}</td>
+                            <td><b>{{ drive.title }}</b></td>
+                            <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td class="text-truncate">{{ drive.salary_range }}</td>
+                            <td class="text-center text-truncate">{{ drive.skills }}</td>
+                            <td>{{ drive.experience }}</td>
+                            <td class="text-center text-truncate">{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td class="text-center text-truncate" style="width: 200px;">
+                                <a href="/company/dashboard/view_applications/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-primary ">View Applications</a>
+                                <a href="/company/dashboard/drive/complete/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-outline-success">Mark as Completed</a>
+
+
+
+                                <div class="text-center">
+                                    <small class="text-muted" style="font-size: 0.7rem;">
+                                        <strong>Total Applications: {{ drive.applications | length }}</strong>
+                                    </small>
+                                </div>
+
+
+
+
+
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not company.hiring_drives %}
+                <h5 class="text-center"> Oops!</h5>
+                <p class="text-center">There are no Hiring drives running by company yet! </p>
+                {% endif %}
+
+            </div>
+        </div>
+    </section>
+    <!-- Active Placement Drives -->
+    <section id="ActiveDrives">
+        <div class="my-4">
+            <h3 class="text-success">Active Placement Drives</h3>
+            <p>All Active Placement drives created by you</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-success text-center">
+                        <tr>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Skills</th>
+                            <th scope="col" class="text-center text-truncate">Experience</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in active_drives %}
+                        <tr>
+                            <td>{{ drive.jobid }}</td>
+                            <td><b>{{ drive.title }}</b></td>
+                            <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td class="text-truncate">{{ drive.salary_range }}</td>
+                            <td class="text-center text-truncate">{{ drive.skills }}</td>
+                            <td>{{ drive.experience }}</td>
+                            <td class="text-center text-truncate">{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td class="text-center text-truncate" style="width: 200px;">
+                                <a href="/company/dashboard/view_applications/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-primary ">View Applications</a>
+                                <a href="/company/dashboard/drive/complete/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-outline-success">Mark as Completed</a>
+
+
+
+                                <div class="text-center">
+                                    <small class="text-muted" style="font-size: 0.7rem;">
+                                        <strong>Total Applications: {{ drive.applications | length }}</strong>
+                                    </small>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not active_drives %}
+                <h5 class="text-center"> Oops!</h5>
+                <p class="text-center">There are no Active Hiring drives running by company yet! </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </section>
+
+
+
+
+    <!-- Completed Placement Drives -->
+    <section id="CompletedDrives">
+        <div class="my-4">
+            <h3 class="text-primary">Completed Placement Drives</h3>
+            <p>All Completed Placement drives created by you</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-primary text-center">
+                        <tr>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Skills</th>
+                            <th scope="col" class="text-center text-truncate">Experience</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in completed_drives %}
+                        <tr>
+                            <td>{{ drive.jobid }}</td>
+                            <td><b>{{ drive.title }}</b></td>
+                            <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td class="text-truncate">{{ drive.salary_range }}</td>
+                            <td class="text-center text-truncate">{{ drive.skills }}</td>
+                            <td>{{ drive.experience }}</td>
+                            <td class="text-center text-truncate">{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td class="text-center text-truncate" style="width: 200px;">
+                                <a href="/company/dashboard/view_applications/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-primary ">View Applications</a>
+                                <a href="/company/dashboard/update_drive/{{ drive.jobid }}"
+                                    class="btn btn-sm btn-outline-danger">Update Drive</a>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not completed_drives %}
+                <h5 class="text-center"> Oops!</h5>
+                <p class="text-center">There are no Completed Hiring drives by company yet! </p>
+                {% endif %}
+
+            </div>
+
+            <!-- cancelled placement drives -->
+            <section id="CancelledDrives">
+                <div class="my-4">
+                    <h3 class="text-danger">Cancelled Placement Drives</h3>
+                    <p>All Cancelled Placement drives cancelled by Admin Institution</p>
+                    <br>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-danger text-center">
+                                <tr>
+                                    <th scope="col">Drive ID</th>
+                                    <th scope="col">Job Title</th>
+                                    <th scope="col">Job Description</th>
+                                    <th scope="col">Eligibility</th>
+                                    <th scope="col">Salary</th>
+                                    <th scope="col">Skills</th>
+                                    <th scope="col" class="text-center text-truncate">Experience</th>
+                                    <th scope="col">Deadline</th>
+                                    <th scope="col">Status</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for drive in cancelled_drives %}
+                                <tr>
+                                    <td>{{ drive.jobid }}</td>
+                                    <td><b>{{ drive.title }}</b></td>
+                                    <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                                    <td>{{ drive.eligibility }}</td>
+                                    <td class="text-truncate">{{ drive.salary_range }}</td>
+                                    <td class="text-center text-truncate">{{ drive.skills }}</td>
+                                    <td>{{ drive.experience }}</td>
+                                    <td class="text-center text-truncate">{{ drive.application_deadline }}</td>
+                                    <td>{{ drive.status }}</td>
+
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% if not cancelled_drives %}
+                        <h5 class="text-center"> Oops!</h5>
+                        <p class="text-center">There are no Cancelled Hiring drives by company yet! </p>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- end -->
+
+                </div>
+            </section>
+
+
+        </div>
+    </section>
+
+    <!-- all pending placement drives -->
+    <section id="PendingDrives">
+        <div class="my-4">
+            <h3 class="text-warning" style="text-shadow: 2px 2px 4px rgb(255, 255, 0);">Pending Placement Drives</h3>
+            <p>All drives which are pending for approval by admin</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-warning text-center">
+                        <tr>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Skills</th>
+                            <th scope="col" class="text-center text-truncate">Experience</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in pending_drives %}
+                        <tr>
+                            <td>{{ drive.jobid }}</td>
+                            <td><b>{{ drive.title }}</b></td>
+                            <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td class="text-truncate">{{ drive.salary_range }}</td>
+                            <td class="text-center text-truncate">{{ drive.skills }}</td>
+                            <td>{{ drive.experience }}</td>
+                            <td class="text-center text-truncate">{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not pending_drives %}
+                <h5 class="text-center"> Oops!</h5>
+                <p class="text-center">There are no Pending Hiring drives by company yet! </p>
+                {% endif %}
+
+            </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </body>
+
+    </html>

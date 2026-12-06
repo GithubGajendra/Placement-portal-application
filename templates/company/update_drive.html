@@ -1,0 +1,137 @@
+{% include 'company/navbar.html' %}
+
+<div class="dashboard-content p-4">
+
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+
+
+
+    </div>
+
+
+    <br>
+    <h1>Updating a drive....</h1>
+    <p>You are updating the drive titled: "<b>{{ drive.title }} and Drive ID: {{ drive.jobid }}</b>"</p>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-14 col-lg-12">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4">
+
+                        <form method="POST" action="/company/dashboard/update_drive/{{ drive.jobid }}">
+
+                            <div class="row">
+                                <!-- Company Name -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Drive Title</label>
+                                    <input type="text" class="form-control" name="job_title"
+                                        placeholder="Enter Job/Drive Title" value="{{ drive.title }}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" name="job_description" required
+                                        placeholder="Enter Job/Drive Description upto 300 characters">{{ drive.job_description }}</textarea>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <!-- Email -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Eligibility</label>
+                                    <input type="text" name="eligibility" class="form-control" required
+                                        placeholder="Enter Eligibility criteria for the drive"
+                                        value="{{ drive.eligibility }}">
+                                </div>
+
+
+                                {% if session.get('role') == 'company' %}
+
+                                <!-- Password -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Salary Range</label>
+                                    <input type="text" name="salary_range" class="form-control" required
+                                        placeholder="Enter Salary Range for the drive" value="{{ drive.salary_range }}">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- HR Contact -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Skills</label>
+                                    <input type="text" name="skills" class="form-control" required
+                                        placeholder="Enter comma separated skills required for the drive"
+                                        value="{{ drive.skills }}">
+                                </div>
+
+                                {% endif %}
+
+
+                                <!-- Website -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Experience Required</label>
+                                    <input type="text" name="experience" class="form-control" required
+                                        placeholder="Enter experience required for the drive (e.g. 0-2 years)"
+                                        value="{{ drive.experience }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <!-- Industry -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Application Deadline</label>
+                                    <input type="date" name="deadline" class="form-control" required
+                                        placeholder="Enter application deadline for the drive e.g. 2024-12-31"
+                                        value="{{ drive.application_deadline }}">
+                                </div>
+
+
+
+                                <!-- current status dropdown -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Want to change? Status</label>
+                                    <select name="status" class="form-select" required>
+                                        <option value="{{ drive.status }}" disabled selected>Current-status: {{
+                                            drive.status }}</option>
+                                        <option value="active">Active</option>
+                                    </select>
+                                </div>
+                            </div>
+
+
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg">Update Drive</button>
+                            </div>
+
+                        </form>
+
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- end -->
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

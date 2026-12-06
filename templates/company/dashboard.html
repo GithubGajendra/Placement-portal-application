@@ -1,0 +1,282 @@
+{% include "company/navbar.html" %}
+
+<div class="dashboard-content p-4">
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <div class="d-flex align-items-center justify-content-between w-100 mb-3">
+
+            <div class="d-flex gap-2">
+                <a href="/company/hiring_drives#AllDrives#AllDrives" class="btn btn-sm"
+                    style="background-color: rgb(4, 0, 255); color: white;">All Drives {{ count_a_drives +
+                    count_c_drives + count_p_drives + count_cancelled_drives }}</a>
+
+                <a href="/company/hiring_drives#AllDrives#ActiveDrives" class="btn btn-sm btn-success">
+                    Active Drives {{ count_a_drives }}
+                </a>
+
+                <a href="/company/hiring_drives#AllDrives#PendingDrives" class="btn btn-sm btn-warning">
+                    Pending Drives {{ count_p_drives }}
+                </a>
+
+                <a href="/company/hiring_drives#AllDrives#CompletedDrives" class="btn btn-sm btn-primary">
+                    Completed Drives {{ count_c_drives }}
+                </a>
+
+                <a href="/company/hiring_drives#AllDrives#CancelledDrives" class="btn btn-sm btn-danger">
+                    Cancelled Drives {{ count_cancelled_drives }}
+                </a>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="/company/dashboard/create_drive" class="btn btn-sm btn-outline-success">
+                    + Create New Drive
+                </a>
+
+                <a href="/company/dashboard/view_profile" class="btn btn-sm rounded-4"
+                    style="background-color: #0B5ED7; color: white;">
+                    View Profile
+                </a>
+            </div>
+
+        </div>
+
+
+
+
+
+
+
+    </div>
+
+
+    <br>
+    <h1>Welcome back, <h1 style="color: #0B5ED7;">{{ fullname }}!</h1>
+    </h1>
+    <br>
+    <br>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+
+        <div class="col">
+            <div class="card text-bg-success text-center h-100">
+                <div class="card-header fw-semibold">Active Drives</div>
+                <div class="card-body">
+                    <h1 class="card-title fw-bold">{{ count_a_drives }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card text-bg-primary text-center h-100">
+                <div class="card-header fw-semibold">Completed Drives</div>
+                <div class="card-body">
+                    <h1 class="card-title fw-bold">{{ count_c_drives }}</h1>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col">
+            <div class="card text-bg-info text-white text-center h-100">
+                <div class="card-header fw-semibold">Total Applications</div>
+                <div class="card-body">
+                    <h1 class="card-title fw-bold">{{ count_applications }}</h1>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <br>
+
+    <!-- All placement drives -->
+    <div class="my-4">
+        <h3 class="text-success">Active Placement Drives</h3>
+        <p>Active Placement drives created by you</p>
+        <br>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-success text-center">
+                    <tr>
+                        <th scope="col">Drive ID</th>
+                        <th scope="col">Job Title</th>
+                        <th scope="col">Job Description</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Salary</th>
+                        <th scope="col">Skills</th>
+                        <th scope="col">Experience (In years)</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" style="width: 200px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in active_drives %}
+                    <tr>
+                        <td>{{ drive.jobid }}</td>
+                        <td>{{ drive.title }}</td>
+                        <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                        <td>{{ drive.eligibility }}</td>
+                        <td>{{ drive.salary_range }}</td>
+                        <td>{{ drive.skills }}</td>
+                        <td>{{ drive.experience }}</td>
+                        <td>{{ drive.application_deadline }}</td>
+                        <td>{{ drive.status }}</td>
+                        <td class="text-center text-truncate" style="width: 200px;">
+                            <a href="/company/dashboard/view_applications/{{ drive.jobid }}"
+                                class="btn btn-sm btn-primary">View Applications</a>
+                            <a href="/company/dashboard/drive/complete/{{ drive.jobid }}"
+                                class="btn btn-sm btn-outline-success">Mark as Completed</a>
+                            <br>
+
+
+                            <div class="text-center">
+                                <small class="text-muted" style="font-size: 0.7rem;">
+                                    <strong>Total Applications: {{ drive.applications | length }}</strong>
+                                </small>
+                            </div>
+
+
+
+
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not active_drives %}
+            <h5 class="text-center"> Oops!</h5>
+            <p class="text-center">There are no Hiring drives running by company yet! </p>
+            {% endif %}
+
+        </div>
+    </div>
+    <br>
+    <!-- All Completed Drives -->
+    <div class="my-4">
+        <h3 class="text-primary">Completed Placement Drives</h3>
+        <p>All completed/closed Placement drives created by you are listed here</p>
+        <br>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th scope="col">Drive ID</th>
+                        <th scope="col">Job Title</th>
+                        <th scope="col">Job Description</th>
+                        <th scope="col">Eligibility</th>
+                        <th scope="col">Salary</th>
+                        <th scope="col">Skills</th>
+                        <th scope="col">Experience (In years)</th>
+                        <th scope="col">Deadline</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" style="width: 200px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for drive in completed_drives %}
+                    <tr>
+                        <td>{{ drive.jobid }}</td>
+                        <td>{{ drive.title }}</td>
+                        <td class="text-truncate" style="max-width: 150px;">{{ drive.job_description }}</td>
+                        <td>{{ drive.eligibility }}</td>
+                        <td>{{ drive.salary_range }}</td>
+                        <td>{{ drive.skills }}</td>
+                        <td>{{ drive.experience }}</td>
+                        <td>{{ drive.application_deadline }}</td>
+                        <td>{{ drive.status }}</td>
+                        <td class="text-center text-truncate" style="width: 200px;">
+                            <a href="/company/dashboard/view_applications/{{ drive.jobid }}"
+                                class="btn btn-sm btn-primary">View Applications</a>
+                            <a href="/company/dashboard/update_drive/{{ drive.jobid }}"
+                                class="btn btn-sm btn-outline-danger">Update Drive</a>
+                            <br>
+
+                            <div class="text-center">
+                                <small class="text-muted" style="font-size: 0.7rem;">
+                                    <strong>Total Applications: {{ drive.applications | length }}</strong>
+                                </small>
+                            </div>
+
+
+
+
+
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not completed_drives %}
+            <h5 class="text-center"> Oops!</h5>
+            <p class="text-center">There are no Hiring drives completed by company yet! </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- All Applications -->
+    <div class="my-4">
+        <h3 class="text-info">All Applications for your Drives</h3>
+        <p>All applications received for the drives created by you are listed here</p>
+        <br>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-info text-center">
+                    <tr>
+                        <th scope="col">Application ID</th>
+                        <th scope="col">Applicant Name</th>
+                        <th scope="col">Applicant Email</th>
+                        <th scope="col">Drive Applied For</th>
+                        <th scope="col">Application Status</th>
+                        <th scope="col" style="width: 200px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    <tr>
+                        <td>{{ application.applicationid }}</td>
+                        <td>{{ application.student.user.fullname }}</td>
+                        <td>{{ application.student.user.email }}</td>
+                        <td>{{ application.hiring_drive.title }}</td>
+                        <td>{{ application.application_status }}</td>
+                        <td class="text-center text-truncate" style="width: 200px;">
+                            <a href="/company/dashboard/view_application/{{ application.applicationid }}"
+                                class="btn btn-sm btn-primary">Review Application</a>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if not applications %}
+            <h5 class="text-center"> Oops!</h5>
+            <p class="text-center">There are no applications received for your drives yet! </p>
+            {% endif %}
+
+        </div>
+
+
+    </div>
+</div>
+
+
+</div>
+
+<!-- modal to update the completed drive details -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

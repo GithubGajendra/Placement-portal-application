@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+</head>
+<style>
+    body,
+    html {
+        background-color: #EEF4D4;
+    }
+
+    #sidebar {
+        position: fixed;
+        background-color: #b63531;
+        width: 220px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+
+    .dash_logout {
+        margin-top: auto;
+        padding-bottom: 20px;
+    }
+</style>
+
+<body>
+
+    <!-- Navbar -->
+
+
+    <div class="d-flex">
+        <div class="text-white p-3" style="height: 100vh;" id="sidebar">
+            <h4 class="mb-4">P Portal</h4>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item">
+                    <a href="/admin/dashboard" class="nav-link text-white active">Dashboard</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/companies" class="nav-link text-white">Companies</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/students" class="nav-link text-white">Students</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/jobapps" class="nav-link text-white">Job Applications</a>
+                </li>
+                <li><a href="/admin/dashboard/history" class="nav-link text-white">Historical Data</a></li>
+
+            </ul>
+            <div class="dash_logout">
+
+                <div class="dash_logout border-top pt-3">
+                    <a href="/logout" class="nav-link text-white">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Content Area  -->
+
+    <div class="dashboard-content p-4">
+        <div class="d-flex flex-column align-items-end">
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+                {{ message | safe }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Search form -->
+            <form class="d-flex" action="/admin/search" method="get">
+                <select name="type" class="form-select me-2" style="width: 140px;">
+                    <option value="companies">Companies</option>
+                    <option value="students">Students</option>
+                </select>
+
+                <input class="form-control me-2" type="search" name="search"
+                    placeholder="Search students or companies..." required>
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+            </form>
+            <small class="text-muted mt-1" style="font-size: 11px;">
+                Companies: search by <b>name</b> or <b>industry</b> |
+                Students: search by <b>name</b>, <b>ID</b>, or <b>email</b>
+            </small>
+
+        </div>
+
+
+        <br>
+        <h1>Welcome back, <h1 style="color: blue;">{{ fullname }}!</h1>
+        </h1>
+        <br>
+
+
+        <!-- contaniner for cards section -->
+
+
+        <!-- bootstrap cards -->
+        <div class="row row-cols-1 row-cols-md-4 g-3">
+
+            <div class="col">
+                <div class="card text-bg-success text-center h-100">
+                    <div class="card-header fw-semibold">Companies Registered</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ count_companies }}</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card text-bg-primary text-center h-100">
+                    <div class="card-header fw-semibold">Student Registered</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ count_students }}</h1>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="col">
+                <div class="card text-bg-warning text-center h-100">
+                    <div class="card-header fw-semibold">Placement Drives</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ pd_count }}</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="card text-bg-danger text-center h-100">
+                    <div class="card-header fw-semibold">Job Applications</div>
+                    <div class="card-body">
+                        <h1 class="card-title fw-bold">{{ job_count }}</h1>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <br>
+
+        <!-- companies pending for approval or rejection sections -->
+        <div class="my-4">
+            <h3 class="text-danger">Registration Requests</h3>
+            <p>Companies pending for approval</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-danger text-center">
+                        <tr>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">About</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Contact</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" style="width: 160px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for company in companies_pending %}
+                        <tr>
+                            <td>{{ company.user.fullname }}</td>
+                            <td>{{ company.company_description}}</td>
+                            <td>{{ company.user.email }}</td>
+                            <td>{{ company.hr_contact }}</td>
+                            <td>{{ company.location }}</td>
+                            <td>{{ company.approval_status }}</td>
+                            <td>
+                                <a href="/approve/company/{{ company.companyid }}"
+                                    class="btn btn-sm btn-success">Approve</a>
+                                <a href="/reject/company/{{ company.companyid }}"
+                                    class="btn btn-sm btn-danger">Reject</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not companies_pending %}
+                <h5 class="text-center"> You're all set!</h5>
+                <p class="text-center">There are no companies, pending for approval/rejection.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Placement/Hiring drives pending for approval or rejction section  -->
+
+        <div class="my-4">
+            <h3 class="text-danger">Placement drive Requests</h3>
+            <p>Hiring drives pending for approval or rejection</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead class="table-danger text-center">
+                        <tr>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+
+                            <th scope="col" style="width: 160px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in drives_pending %}
+                        <tr>
+                            <td>{{ drive.company.user.fullname }}</td>
+                            <td>{{ drive.jobid }}</td>
+                            <td>{{ drive.title }}</td>
+                            <td>{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td>{{ drive.salary_range }}</td>
+                            <td>{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td>
+                                <a href="/approve/drive/{{ drive.jobid }}" class="btn btn-sm btn-success">Approve</a>
+                                <a href="/cancel/drive/{{ drive.jobid }}" class="btn btn-sm btn-danger">Cancel</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not drives_pending %}
+                <h5 class="text-center"> You're all set!</h5>
+                <p class="text-center">There are no drives pending for approval/rejection.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Hiring drives which are currently running/active on the portal -->
+        <div class="my-4">
+            <h3 class="text-success">Ongoing Placement Drives</h3>
+            <p>Hiring drives currently running on the portal</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-success">
+                    <thead class="text-center">
+                        <tr>
+                            <th scope="col">Serial No.</th>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+
+                            <th scope="col" style="width: 160px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in ongoing_drives %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ drive.company.user.fullname }}</td>
+                            <td>{{ drive.jobid }}</td>
+                            <td>{{ drive.title }}</td>
+                            <td>{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td>{{ drive.salary_range }}</td>
+                            <td>{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td>
+                                <a href="/complete/drive/{{ drive.jobid }}" class="btn btn-sm btn-success">Mark as
+                                    complete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not ongoing_drives %}
+                <h5 class="text-center"> You're all set!</h5>
+                <p class="text-center">There are no ongoing placement drives.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Hiring drives which are completed and currently marked as completed and not accepting any application -->
+        <div class="my-4">
+            <h3 class="text-secondary">Completed Placement Drives (PAST)</h3>
+            <p>Past Hiring drives which are now marked as completed </p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-secondary">
+                    <thead class="text-center">
+                        <tr>
+                            <th scope="col">Serial No.</th>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Job Description</th>
+                            <th scope="col">Eligibility</th>
+                            <th scope="col">Salary</th>
+                            <th scope="col">Deadline</th>
+                            <th scope="col">Status</th>
+
+                            <th scope="col" style="width: 160px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for drive in past_drives %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ drive.company.user.fullname }}</td>
+                            <td>{{ drive.jobid }}</td>
+                            <td>{{ drive.title }}</td>
+                            <td>{{ drive.job_description }}</td>
+                            <td>{{ drive.eligibility }}</td>
+                            <td>{{ drive.salary_range }}</td>
+                            <td>{{ drive.application_deadline }}</td>
+                            <td>{{ drive.status }}</td>
+                            <td>
+                                <a href="/admin/search?type=companies&search={{ drive.company.user.fullname | urlencode }}"
+                                    class="btn btn-sm btn-success">Show Profile</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not past_drives %}
+                <h5 class="text-center"> You're all set!</h5>
+                <p class="text-center">There are no completed placement drives.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Job Applications Received section  -->
+        <div class="my-4">
+            <h3 class="text-info"> Student Applications Received</h3>
+            <p>Applications of the students received on various job drives</p>
+            <br>
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered table-info">
+                    <thead class="text-center">
+                        <tr>
+                            <th scope="col">Serial No.</th>
+                            <th scope="col">Student Name</th>
+                            <th scope="col">Company Name</th>
+                            <th scope="col">Drive ID</th>
+                            <th scope="col">Job Title</th>
+                            <th scope="col">Application Date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Resume</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for application in applications %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ application.student.user.fullname }}</td>
+                            <td>{{ application.hiring_drive.company.user.fullname }}</td>
+                            <td>{{ application.jobid }}</td>
+                            <td>{{ application.hiring_drive.title }}</td>
+                            <td>{{ application.application_date }}</td>
+                            <td>{{ application.application_status }}</td>
+                            
+                            <td>
+                                {% if application.student.resume %}
+                                <a href="/static/resumes/{{ application.student.resume }}" target="_blank"
+                                    class="btn btn-sm btn-success">
+                                    View Resume
+                                </a>
+                                {% else %}
+                                <span class="text-muted">Not Uploaded</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if not applications %}
+                <h5 class="text-center"> You're all set!</h5>
+                <p class="text-center">There are no applications of students.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+    </div>
+
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

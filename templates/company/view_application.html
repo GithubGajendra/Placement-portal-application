@@ -1,0 +1,90 @@
+{% include 'company/navbar.html' %}
+<div class="dashboard-content p-4">
+
+    <div class="d-flex flex-column align-items-end">
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show w-100 mb-2" role="alert">
+            {{ message | safe }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+    </div>
+    <br>
+    <h1>Application Details</h1>
+    <p>Details of the application with Application ID: "<b>{{ application.applicationid }}</b>" for the drive titled:
+        "<b>{{ application.hiring_drive.title }}</b>"</p>
+    <div class="card mb-3">
+        <div class="card-body">
+            Application flow for the drive: <br>
+            <ul>
+                <li>When a student applies for the drive, the application status is set to <b>"applied"</b></li>
+                <li>Company can shortlist the application by changing the status to <b>"shortlisted"</b></li>
+                <li>Company can select the student by changing the status to <b>"selected"</b></li>
+                <li>Company can reject the student by changing the status to <b>"rejected"</b></li>
+                <li>Once an application is shortlisted, it cannot be shortlisted again</li>
+                <li>Once an application is selected or rejected, company cannot change the status of application</li>
+
+            </ul>
+        </div>
+
+
+    </div>
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-4">
+            <h3 class="text-primary">Student Name: {{ application.student.user.fullname }}</h3>
+            <p><b>Application Status:</b> {{ application.application_status }}</p>
+            <p><b>Resume Link:</b> <a class="btn btn-outline-primary" href="/static/resumes/{{ application.student.resume }}" target="_blank"> View Resume</a></p>
+            <p><b>Educational Details:</b></p>
+            <p>{{ application.student.education }}</p>
+            <!-- selected and shortlisted students view full profile of students -->
+            {% if application.application_status == 'selected' or application.application_status == 'shortlisted' %}
+            <p><b>Skills: {{ application.student.skills }}</b></p>
+            <p><b>Projects: {{ application.student.majorprojects }}</b></p>
+            <p><b>Experience: {{ application.student.experience }}</b></p>
+            <p><b>Projects: {{ application.student.majorprojects }}</b></p>
+            {% endif %}
+
+            <!-- if status is applied company can shortlist or reject the application -->
+            {% if application.application_status == 'applied' %}
+            <form method="POST" action="/company/dashboard/view_application/{{ application.applicationid }}">
+                <div class="mb-3">
+                    <label for="application_status" class="form-label">Update Application Status</label>
+                    <select class="form-select" id="application_status" name="application_status" required>
+                        <option value="shortlisted">Shortlist</option>
+                        <option value="rejected">Reject</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Status</button>
+            </form>
+            {% endif %}
+
+            <!-- if student shortlisted he will be seen with two statuses -->
+            {% if application.application_status == 'shortlisted' %}
+            <form method="POST" action="/company/dashboard/view_application/{{ application.applicationid }}">
+                <div class="mb-3">
+                    <label for="application_status" class="form-label">Update Application Status</label>
+                    <select class="form-select" id="application_status" name="application_status" required>
+                        <option value="selected">Selected</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Update Status</button>
+            </form>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- end -->
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<style>
+    body,
+    html {
+        background-color: #EEF4D4;
+    }
+
+    #sidebar {
+        position: fixed;
+        background-color: #b63531;
+        width: 220px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dashboard-content {
+        margin-left: 220px;
+        width: calc(100% - 220px);
+    }
+
+    .dash_logout {
+        margin-top: auto;
+        padding-bottom: 20px;
+    }
+</style>
+
+<body>
+    <div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <!-- Navbar -->
+
+
+    <div class="d-flex">
+        <div class="text-white p-3" style="height: 100vh;" id="sidebar">
+            <h4 class="mb-4">P Portal</h4>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <li class="nav-item">
+                    <a href="#" class="nav-link text-white active">Dashboard</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/companies" class="nav-link text-white">Companies</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/students" class="nav-link text-white">Students</a>
+                </li>
+                <li>
+                    <a href="/admin/dashboard/jobapps" class="nav-link text-white">Job Applications</a>
+                </li>
+
+            </ul>
+            <div class="dash_logout">
+                <div class="dash_logout border-top pt-3">
+                    <a href="/logout" class="nav-link text-white">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
